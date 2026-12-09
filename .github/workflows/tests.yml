@@ -24,8 +24,8 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Unit tests (Mockito + WireMock, no network)
-        run: mvn -B test -Dtest="unit.*Test"
+      - name: Unit and lifecycle tests (Mockito + WireMock, no network)
+        run: mvn -B test -Dtest="unit.*Test,utils.*Test"
 
       - name: Wait for ParaBank to start
         run: |
@@ -41,7 +41,10 @@ jobs:
           echo "ParaBank did not start"
           exit 1
 
-      - name: Functional tests (UI + API + E2E)
+      - name: Karate API tests
+        run: mvn -B test -Dtest=KarateApiTest -DbaseUrl=http://localhost:8080/parabank
+
+      - name: Functional tests (Cucumber UI + API + E2E)
         run: mvn -B test -Dtest=TestRunner -DbaseUrl=http://localhost:8080/parabank
 
       - name: Test metrics summary
@@ -60,3 +63,4 @@ jobs:
             target/cucumber-report.html
             target/cucumber.json
             target/karate-reports
+            target/surefire-reports
