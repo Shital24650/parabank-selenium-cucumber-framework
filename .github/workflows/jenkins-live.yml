@@ -117,6 +117,8 @@ jobs:
               stream.write(f"Job: {job}\nBuild: #{number}\nResult: {result}\nURL: {base}/job/{job}/{number}/\n")
           with open("jenkins-build.env", "w", encoding="utf-8") as stream:
               stream.write(f"BUILD_NUMBER={number}\nBUILD_RESULT={result}\n")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
+              stream.write(f"BUILD_NUMBER={number}\\nBUILD_RESULT={result}\\n")
 
           print(f"Jenkins build #{number}: {result}")
           print(console[-12000:])
