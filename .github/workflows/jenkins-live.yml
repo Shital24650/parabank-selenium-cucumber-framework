@@ -1,0 +1,154 @@
+name: Jenkins live pipeline verification
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+
+jobs:
+  jenkins-live:
+    name: Run the real Jenkins Pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+
+      - name: Build temporary Jenkins image
+        run: docker build -f .github/jenkins/Dockerfile -t parabank-jenkins-ci .
+
+      - name: Start isolated Jenkins controller
+        env:
+          PIPELINE_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -eu
+          SOCKET_GID="$(stat -c '%g' /var/run/docker.sock)"
+          docker run -d --name parabank-jenkins \
+            --add-host=host.docker.internal:host-gateway \
+            --group-add "$SOCKET_GID" \
+            -p 127.0.0.1:8090:8080 \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$GITHUB_WORKSPACE/.github/jenkins/init.groovy.d:/usr/share/jenkins/ref/init.groovy.d:ro" \
+            -e JENKINS_PIPELINE_BRANCH="$PIPELINE_BRANCH" \
+            -e JAVA_OPTS="-Djenkins.install.runSetupWizard=false" \
+            parabank-jenkins-ci
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8090/login >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker logs parabank-jenkins
+            echo "Jenkins did not become ready."
+            exit 1
+          fi
+
+      - name: Trigger and wait for the Jenkins build
+        id: jenkins
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.parse
+          import urllib.request
+          import http.cookiejar
+
+          base = "http://127.0.0.1:8090"
+          job = "ParaBank-Regression-Pipeline"
+          # Jenkins binds its CSRF crumb to the HTTP session. Keep the cookie
+          # returned by crumbIssuer and send it with the build-trigger request.
+          opener = urllib.request.build_opener(
+              urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+          )
+          crumb_data = json.load(opener.open(base + "/crumbIssuer/api/json", timeout=20))
+          request = urllib.request.Request(
+              base + "/job/" + job + "/buildWithParameters?" + urllib.parse.urlencode({
+                  "TAGS": "not @known-issue",
+                  "BASE_URL": "http://host.docker.internal:8080/parabank",
+              }),
+              data=b"",
+              method="POST",
+              headers={crumb_data["crumbRequestField"]: crumb_data["crumb"]},
+          )
+          opener.open(request, timeout=30).read()
+
+          build_url = base + "/job/" + job + "/lastBuild/api/json"
+          build = None
+          for _ in range(90):
+              try:
+                  build = json.load(opener.open(build_url, timeout=20))
+                  if build.get("number") and build.get("building"):
+                      break
+              except Exception:
+                  pass
+              time.sleep(2)
+          if not build or not build.get("number"):
+              raise SystemExit("Jenkins did not create a build.")
+
+          number = build["number"]
+          print(f"Started Jenkins build #{number}")
+          for _ in range(1500):
+              build = json.load(opener.open(build_url, timeout=20))
+              if not build.get("building"):
+                  break
+              time.sleep(2)
+          else:
+              raise SystemExit(f"Jenkins build #{number} exceeded the 50-minute wait.")
+
+          number = build["number"]
+          result = build.get("result") or "UNKNOWN"
+          console = urllib.request.urlopen(
+              base + f"/job/{job}/{number}/consoleText", timeout=30
+          ).read().decode("utf-8", errors="replace")
+          with open("jenkins-console.log", "w", encoding="utf-8") as stream:
+              stream.write(console)
+          with open("jenkins-build-metadata.txt", "w", encoding="utf-8") as stream:
+              stream.write(f"Job: {job}\nBuild: #{number}\nResult: {result}\nURL: {base}/job/{job}/{number}/\n")
+          with open("jenkins-build.env", "w", encoding="utf-8") as stream:
+              stream.write(f"BUILD_NUMBER={number}\nBUILD_RESULT={result}\n")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
+              stream.write(f"BUILD_NUMBER={number}\nBUILD_RESULT={result}\n")
+
+          print(f"Jenkins build #{number}: {result}")
+          print(console[-12000:])
+          if result != "SUCCESS":
+              raise SystemExit(f"Jenkins build #{number} finished with {result}.")
+          PY
+          {
+            echo "## Jenkins live execution"
+            cat jenkins-build-metadata.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Export Jenkins archived reports
+        if: always()
+        run: |
+          mkdir -p jenkins-artifacts
+          if [ -n "${BUILD_NUMBER:-}" ]; then
+            docker cp "parabank-jenkins:/var/jenkins_home/jobs/ParaBank-Regression-Pipeline/builds/$BUILD_NUMBER/archive/." jenkins-artifacts/ 2>/dev/null || true
+          fi
+          docker logs parabank-jenkins > jenkins-controller.log 2>&1 || true
+
+      - name: Upload Jenkins evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jenkins-live-evidence
+          if-no-files-found: warn
+          path: |
+            jenkins-console.log
+            jenkins-build-metadata.txt
+            jenkins-controller.log
+            jenkins-artifacts/
+
+      - name: Stop temporary Jenkins controller
+        if: always()
+        run: docker rm -f parabank-jenkins 2>/dev/null || true
