@@ -16,8 +16,8 @@ public class Hooks {
         this.ctx = ctx;
     }
 
-    // API-only scenarios (@api) do not start a browser.
-    @Before("not @api")
+    // API-only and @unit scenarios do not need a browser.
+    @Before("not @api and not @unit")
     public void startBrowser() {
         ctx.driver = DriverFactory.init();
     }
