@@ -145,7 +145,7 @@ mvn -B test -Dtest=unit.DataDrivenApiResponseParserTest
 
 ### Jenkins
 
-`Jenkinsfile` defines the pipeline for Jenkins: agent preflight, unit/lifecycle tests, local ParaBank startup, Karate API tests, Cucumber UI/API/E2E tests, metrics, JUnit publication, and report archiving. The [GitHub Codespaces live-verification guide](docs/qa/JENKINS_LIVE_CODESPACES.md) explains how to run a temporary Jenkins LTS controller from a browser. **Live Jenkins execution remains unverified until a real build number and its results are recorded.**
+`Jenkinsfile` defines the pipeline for Jenkins: agent preflight, unit/lifecycle tests, local ParaBank startup, Karate API tests, Cucumber UI/API/E2E tests, metrics, JUnit publication, and report archiving. The [temporary GitHub Actions Jenkins live-verification guide](docs/qa/JENKINS_LIVE_CODESPACES.md) explains how a real Jenkins LTS controller is started, run, and destroyed inside an ephemeral GitHub-hosted runner. **Live Jenkins execution remains unverified until the workflow records a successful Jenkins build number and its reports are reviewed.**
 
 ### Test metrics and strategy
 
