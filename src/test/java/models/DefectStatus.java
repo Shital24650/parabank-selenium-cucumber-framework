@@ -1,0 +1,5 @@
+package models;
+
+public enum DefectStatus {
+    NEW, TRIAGED, IN_PROGRESS, FIXED, READY_FOR_RETEST, CLOSED, REOPENED, REJECTED, DUPLICATE
+}
