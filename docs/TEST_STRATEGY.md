@@ -46,3 +46,4 @@ A new scenario is usually 2-3.5 h. Add time when a new page object or new test d
 | Shared public site changes or is down | Local ParaBank via `docker-compose.yml`; re-run before debugging 5xx |
 | Shared `john` account state | Roadmap: register a fresh customer per run |
 | Flaky UI timing | Explicit waits only, no `Thread.sleep` |
+| Browser cleanup after failures | Screenshot capture is best-effort; teardown always attempts driver quit and clears scenario/thread state |
