@@ -9,7 +9,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import models.TransferRecord;
 import models.TransferStatus;
@@ -49,10 +48,11 @@ public final class TransferTestData {
         Map<String, Long> counts = safeCopy(transfers).stream()
                 .collect(Collectors.groupingBy(
                         TransferRecord::reference, Collectors.counting()));
-        return Collections.unmodifiableSet(counts.entrySet().stream()
+        Set<String> duplicates = counts.entrySet().stream()
                 .filter(entry -> entry.getValue() > 1)
                 .map(Map.Entry::getKey)
-                .collect(Collectors.toCollection(TreeSet::new)));
+                .collect(Collectors.toCollection(TreeSet::new));
+        return Collections.unmodifiableSet(duplicates);
     }
 
     private static List<TransferRecord> safeCopy(List<TransferRecord> transfers) {
