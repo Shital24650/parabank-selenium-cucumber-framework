@@ -11,5 +11,5 @@ RUN mkdir -p /usr/local/lib/docker/cli-plugins \
        -o /usr/local/lib/docker/cli-plugins/docker-compose \
     && chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
-RUN jenkins-plugin-cli --plugins workflow-aggregator git junit pipeline-stage-view
+RUN jenkins-plugin-cli --plugins workflow-aggregator git junit pipeline-stage-view timestamper
 USER jenkins
