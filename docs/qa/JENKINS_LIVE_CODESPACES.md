@@ -13,7 +13,7 @@ The Jenkins controller is deliberately temporary and isolated. Do not reuse this
 
 ## Trigger and inspect
 
-The workflow runs automatically for pull requests that change Jenkinsfile, the Jenkins image/bootstrap files, or the live-verification workflow. It can also be started manually from Actions → Jenkins live pipeline verification → Run workflow.
+The existing Tests workflow calls the reusable Jenkins workflow only for the dedicated ci/phase-14-jenkins-live-verification branch, so ordinary project branches do not incur this extra run. After this setup is merged, it can also be started manually from Actions → Jenkins live pipeline verification → Run workflow.
 
 Open the workflow run and inspect the Run the real Jenkins Pipeline job. On success, the job summary records the Jenkins build number and result. Download the jenkins-live-evidence artifact for the Jenkins console log and archived Cucumber/metrics/Karate reports.
 
