@@ -1,0 +1,5 @@
+defect_id,title,severity,priority,status,expected_result,actual_result,environment,evidence_reference
+BUG-101,Synthetic transfer confirmation shows stale balance,HIGH,P2,CLOSED,Displayed balance reflects completed transfer,Displayed balance remains unchanged until refresh,QA Chrome latest,artifact://synthetic/BUG-101
+BUG-102,Synthetic statement export omits transaction reference,MEDIUM,P2,REOPENED,Every exported row contains a transaction reference,One exported row has a blank reference,QA Firefox latest,artifact://synthetic/BUG-102
+BUG-103,Synthetic closed account accepts a deposit,CRITICAL,P1,IN_PROGRESS,Closed account rejects deposit,Deposit confirmation is displayed,QA API test environment,artifact://synthetic/BUG-103
+BUG-104,Synthetic duplicate transfer submission creates two entries,HIGH,P1,TRIAGED,Repeated request is idempotent,Two entries are recorded,QA API test environment,artifact://synthetic/BUG-104
