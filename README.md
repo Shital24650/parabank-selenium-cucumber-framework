@@ -134,6 +134,15 @@ mvn test -Dtest="unit.*Test"      # unit and component tests only
 mvn test -Dtest=TestRunner        # Cucumber functional suite only
 ```
 
+
+### Data-driven API parser tests
+
+`src/test/java/unit/DataDrivenApiResponseParserTest.java` uses TestNG `@DataProvider` to execute multiple login-status and account-list datasets as separate test invocations. Mockito keeps the cases isolated from browsers and external services. See [the dataset and execution guide](docs/DATA_DRIVEN_TESTING.md).
+
+```bash
+mvn -B test -Dtest=unit.DataDrivenApiResponseParserTest
+```
+
 ### Jenkins
 
 `Jenkinsfile` defines the same pipeline for Jenkins: unit tests, functional tests, metrics, and report publishing. It has not been run on a live Jenkins server yet.
