@@ -1,0 +1,15 @@
+kind,case_id,status,response_customer_id,expected_customer_id,response_ids,expected_ids
+login,success_200,200,12212,12212,,
+login,client_error_400,400,0,0,,
+login,unauthorized_401,401,0,0,,
+login,forbidden_403,403,0,0,,
+login,not_found_404,404,0,0,,
+login,rate_limited_429,429,0,0,,
+login,server_error_500,500,0,0,,
+login,service_unavailable_503,503,0,0,,
+accounts,empty_list,,,,,
+accounts,single_id,,,,13344,13344
+accounts,two_ids,,,,13344;13455,13344;13455
+accounts,mixed_digit_lengths,,,,1;22;333;4444,1;22;333;4444
+accounts,large_id,,,,1234567890,1234567890
+accounts,duplicate_ids,,,,13344;13344,13344;13344
