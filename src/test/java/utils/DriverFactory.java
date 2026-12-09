@@ -19,8 +19,13 @@ public class DriverFactory {
         }
         options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
         WebDriver driver = new ChromeDriver(options);
-        DRIVER.set(driver);
+        setDriver(driver);
         return driver;
+    }
+
+    // Package-private so lifecycle tests can inject a mock without launching a browser.
+    static void setDriver(WebDriver driver) {
+        DRIVER.set(driver);
     }
 
     public static void quit() {
