@@ -5,6 +5,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
+import org.openqa.selenium.WebDriver;
 import utils.DriverFactory;
 
 public class Hooks {
@@ -23,12 +24,33 @@ public class Hooks {
 
     @After
     public void tearDown(Scenario scenario) {
-        if (ctx.driver != null) {
-            if (scenario.isFailed()) {
-                byte[] shot = ((TakesScreenshot) ctx.driver).getScreenshotAs(OutputType.BYTES);
-                scenario.attach(shot, "image/png", "failure screenshot");
+        WebDriver driver = ctx.driver;
+        try {
+            if (driver != null && scenario.isFailed()) {
+                try {
+                    byte[] screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+                    scenario.attach(screenshot, "image/png", "failure screenshot");
+                } catch (RuntimeException screenshotError) {
+                    // A diagnostic attachment is best-effort; it must never prevent browser cleanup.
+                    try {
+                        scenario.attach(
+                                ("Failure screenshot could not be captured: "
+                                        + screenshotError.getClass().getSimpleName()
+                                        + ": " + screenshotError.getMessage())
+                                        .getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                                "text/plain",
+                                "screenshot capture error");
+                    } catch (RuntimeException attachmentError) {
+                        System.err.println("Could not attach screenshot diagnostic: " + attachmentError);
+                    }
+                }
             }
-            DriverFactory.quit();
+        } finally {
+            try {
+                DriverFactory.quit();
+            } finally {
+                ctx.driver = null;
+            }
         }
     }
 }
