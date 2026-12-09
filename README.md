@@ -145,7 +145,7 @@ mvn -B test -Dtest=unit.DataDrivenApiResponseParserTest
 
 ### Jenkins
 
-`Jenkinsfile` defines the same pipeline for Jenkins: unit tests, functional tests, metrics, and report publishing. It has not been run on a live Jenkins server yet.
+`Jenkinsfile` defines the pipeline for Jenkins: agent preflight, unit/lifecycle tests, local ParaBank startup, Karate API tests, Cucumber UI/API/E2E tests, metrics, JUnit publication, and report archiving. The [GitHub Codespaces live-verification guide](docs/qa/JENKINS_LIVE_CODESPACES.md) explains how to run a temporary Jenkins LTS controller from a browser. **Live Jenkins execution remains unverified until a real build number and its results are recorded.**
 
 ### Test metrics and strategy
 
