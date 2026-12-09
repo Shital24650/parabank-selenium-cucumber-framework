@@ -60,10 +60,16 @@ jobs:
           import time
           import urllib.parse
           import urllib.request
+          import http.cookiejar
 
           base = "http://127.0.0.1:8090"
           job = "ParaBank-Regression-Pipeline"
-          crumb_data = json.load(urllib.request.urlopen(base + "/crumbIssuer/api/json", timeout=20))
+          # Jenkins binds its CSRF crumb to the HTTP session. Keep the cookie
+          # returned by crumbIssuer and send it with the build-trigger request.
+          opener = urllib.request.build_opener(
+              urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+          )
+          crumb_data = json.load(opener.open(base + "/crumbIssuer/api/json", timeout=20))
           request = urllib.request.Request(
               base + "/job/" + job + "/buildWithParameters?" + urllib.parse.urlencode({
                   "TAGS": "not @known-issue",
@@ -73,13 +79,13 @@ jobs:
               method="POST",
               headers={crumb_data["crumbRequestField"]: crumb_data["crumb"]},
           )
-          urllib.request.urlopen(request, timeout=30).read()
+          opener.open(request, timeout=30).read()
 
           build_url = base + "/job/" + job + "/lastBuild/api/json"
           build = None
           for _ in range(90):
               try:
-                  build = json.load(urllib.request.urlopen(build_url, timeout=20))
+                  build = json.load(opener.open(build_url, timeout=20))
                   if build.get("number") and build.get("building"):
                       break
               except Exception:
@@ -91,7 +97,7 @@ jobs:
           number = build["number"]
           print(f"Started Jenkins build #{number}")
           for _ in range(1500):
-              build = json.load(urllib.request.urlopen(build_url, timeout=20))
+              build = json.load(opener.open(build_url, timeout=20))
               if not build.get("building"):
                   break
               time.sleep(2)
@@ -110,7 +116,7 @@ jobs:
           with open("jenkins-build.env", "w", encoding="utf-8") as stream:
               stream.write(f"BUILD_NUMBER={number}\nBUILD_RESULT={result}\n")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
-              stream.write(f"BUILD_NUMBER={number}\\nBUILD_RESULT={result}\\n")
+              stream.write(f"BUILD_NUMBER={number}\nBUILD_RESULT={result}\n")
 
           print(f"Jenkins build #{number}: {result}")
           print(console[-12000:])
