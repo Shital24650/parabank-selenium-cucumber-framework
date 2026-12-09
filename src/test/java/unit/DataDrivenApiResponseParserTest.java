@@ -1,5 +1,6 @@
 package unit;
 
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -71,7 +72,8 @@ public class DataDrivenApiResponseParserTest {
         Response response = mock(Response.class);
         JsonPath json = mock(JsonPath.class);
         when(response.jsonPath()).thenReturn(json);
-        when(json.getList("id")).thenReturn(responseIds);
+        // JsonPath#getList is generic; doReturn avoids Mockito's inferred List<Object> mismatch.
+        doReturn(responseIds).when(json).getList("id");
 
         assertEquals(ApiResponseParser.accountIds(response), expectedIds);
         verify(response, times(1)).jsonPath();
