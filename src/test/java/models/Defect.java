@@ -20,10 +20,10 @@ public final class Defect {
     public DefectPriority priority() { return priority; }
     public String dispositionReference() { return dispositionReference; }
 
-    void setStatus(DefectStatus status) { this.status = status; }
-    void setTriage(DefectSeverity severity, DefectPriority priority) {
+    public void setStatus(DefectStatus status) { this.status = status; }
+    public void setTriage(DefectSeverity severity, DefectPriority priority) {
         this.severity = severity;
         this.priority = priority;
     }
-    void setDispositionReference(String reference) { this.dispositionReference = reference; }
+    public void setDispositionReference(String reference) { this.dispositionReference = reference; }
 }
