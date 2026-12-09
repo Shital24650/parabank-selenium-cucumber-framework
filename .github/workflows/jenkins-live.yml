@@ -1,12 +1,7 @@
 name: Jenkins live pipeline verification
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'Jenkinsfile'
-      - '.github/jenkins/**'
-      - '.github/workflows/jenkins-live.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
