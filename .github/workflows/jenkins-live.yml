@@ -7,9 +7,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: jenkins-live-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   jenkins-live:
