@@ -176,3 +176,41 @@ mvn test -Dtest=TestRunner        # Cucumber functional suite only
 
 **Shital Parab**
 [LinkedIn](https://www.linkedin.com/in/shital-parab-054751300) · [GitHub](https://github.com/Shital24650)
+
+
+---
+
+## Jenkins pipeline
+
+The root `Jenkinsfile` is a Declarative Pipeline that mirrors the GitHub Actions test layers.
+
+### Jenkins agent prerequisites
+
+Use a **Linux** agent with:
+- JDK 17 and Maven 3.8+.
+- Docker Engine with the `docker compose` plugin.
+- Google Chrome or Chromium (headless execution is configured by the test framework).
+- Python 3 and curl.
+- Jenkins Pipeline and JUnit plugins.
+
+The Jenkins agent must be allowed to run Docker commands. Do not put passwords or tokens in the Jenkinsfile; use Jenkins Credentials if a future private environment requires authentication.
+
+### Create the Jenkins job
+
+1. In Jenkins, choose **New Item** → **Pipeline** (or create a Multibranch Pipeline).
+2. Connect the repository using its Git URL and configure the branch to build.
+3. For a Pipeline job, select **Pipeline script from SCM**, choose Git, and set the script path to `Jenkinsfile`.
+4. Run **Build with Parameters**. The `TAGS` parameter defaults to `not @known-issue`.
+5. Review the JUnit results and archived Cucumber/metrics artifacts after the build.
+
+### Pipeline stages
+
+1. Checkout and agent preflight.
+2. Unit and driver-lifecycle tests (`unit.*Test` and `utils.*Test`).
+3. Start the local ParaBank Docker Compose service and wait for readiness.
+4. Run Karate API tests against the local service.
+5. Run Cucumber UI/API/E2E tests against the same local service.
+6. Generate Cucumber scenario metrics.
+7. Publish JUnit results, archive reports, and stop the Docker service in the post action.
+
+**Verification honesty:** GitHub Actions validates the test commands and application test suite. A successful GitHub Actions run does not prove that this Jenkinsfile has executed on a Jenkins controller. Record a Jenkins build number and link only after a real Jenkins job has run.
