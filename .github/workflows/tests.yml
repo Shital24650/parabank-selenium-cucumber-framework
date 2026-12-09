@@ -64,3 +64,8 @@ jobs:
             target/cucumber.json
             target/karate-reports
             target/surefire-reports
+
+  # Run the temporary Jenkins controller only for this dedicated verification branch.
+  jenkins-live:
+    if: github.ref == 'refs/heads/ci/phase-14-jenkins-live-verification' || github.head_ref == 'ci/phase-14-jenkins-live-verification'
+    uses: ./.github/workflows/jenkins-live.yml
