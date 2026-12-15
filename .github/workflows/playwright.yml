@@ -1,0 +1,67 @@
+name: Playwright TypeScript
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      parabank:
+        image: parasoft/parabank
+        ports:
+          - 8080:8080
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Wait for ParaBank
+        run: |
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8080/parabank/index.htm >/dev/null; then
+              echo "ParaBank is ready"
+              curl -fsS -X POST http://127.0.0.1:8080/parabank/services/bank/initializeDB >/dev/null || true
+              exit 0
+            fi
+            echo "Waiting for ParaBank ($attempt/40)"
+            sleep 3
+          done
+          echo "ParaBank did not become ready"
+          exit 1
+
+      - name: Run Playwright UI and API tests
+        run: npm test
+        env:
+          CI: "true"
+          PARABANK_BASE_URL: http://127.0.0.1:8080/parabank
+
+      - name: Upload Playwright reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
