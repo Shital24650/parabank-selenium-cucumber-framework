@@ -1,0 +1,18 @@
+{
+  "name": "parabank-sdet-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeScript Playwright UI and API checks for the ParaBank demo application",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test tests/ui",
+    "test:api": "playwright test tests/api",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@types/node": "22.19.3",
+    "typescript": "5.9.3"
+  }
+}
