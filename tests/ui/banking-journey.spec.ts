@@ -11,7 +11,7 @@ test("customer can sign in and view accounts that match the REST API", async ({ 
   expect(apiLogin.status()).toBe(200);
   const customer = await apiLogin.json();
 
-  await page.goto("index.htm");
+  await page.goto(`${baseURL.replace(/\/$/, "")}/index.htm`);
   await page.locator('input[name="username"]').fill(testUser.username);
   await page.locator('input[name="password"]').fill(testUser.password);
   await page.locator('input[value="Log In"]').click();
